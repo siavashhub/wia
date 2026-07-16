@@ -7,6 +7,8 @@ main → release/0.3
 
 ### Release
 release/0.3 → merge → main → tag v0.3.0
+git tag -a v0.3.0 -m "WIA v0.3.0"
+git push origin v0.3.0
 
 ### Hotfix flow
 tag v0.2.1
