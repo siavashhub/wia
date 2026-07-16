@@ -44,6 +44,13 @@ log = logging.getLogger(__name__)
 _RETRY_ATTEMPTS = 3
 _RETRY_BACKOFF_SECONDS = 2.0
 
+# Name of the Work IQ MCP tool used to query Microsoft 365 Copilot. The
+# server renamed this tool from ``ask_work_iq`` to ``ask`` (the older name
+# now returns ``McpError("Unknown tool: 'ask_work_iq'")``), which silently
+# broke every scan while the ``--version`` probe kept the header green.
+# Keep the name in one place so a future rename is a one-line change.
+_ASK_TOOL = "ask"
+
 
 @dataclass
 class WorkIQStatus:
@@ -282,11 +289,11 @@ class WorkIQClient:
             "If any field is unknown, return an empty string for it."
         )
         try:
-            payload = await self._call_tool("ask_work_iq", {"question": prompt})
+            payload = await self._call_tool(_ASK_TOOL, {"question": prompt})
         except Exception as exc:
             log.warning("Work IQ whoami fetch failed: %r", exc)
             return None
-        return _identity_from_payload(payload, source="ask_work_iq")
+        return _identity_from_payload(payload, source=_ASK_TOOL)
 
     async def fetch_calendar_blocks(self, start: date, end: date) -> list[ActivityBlock]:
         """Fetch every calendar event between [start, end] inclusive.
@@ -402,9 +409,9 @@ class WorkIQClient:
         are logged at WARNING.
         """
         try:
-            payload = await self._call_tool("ask_work_iq", {"question": prompt})
+            payload = await self._call_tool(_ASK_TOOL, {"question": prompt})
         except Exception as exc:
-            log.warning("Work IQ ask_work_iq (%s) failed: %r", label, exc, exc_info=True)
+            log.warning("Work IQ ask (%s) failed: %r", label, exc, exc_info=True)
             return []
         return _extract_events(payload)
 
@@ -437,7 +444,7 @@ class WorkIQClient:
             'If there is no Teams activity, return {"events":[]}.'
         )
         try:
-            payload = await self._call_tool("ask_work_iq", {"question": prompt})
+            payload = await self._call_tool(_ASK_TOOL, {"question": prompt})
         except Exception as exc:
             log.warning("Work IQ Teams fetch failed: %r", exc, exc_info=True)
             raise
@@ -475,7 +482,7 @@ class WorkIQClient:
             'If there is no email activity, return {"events":[]}.'
         )
         try:
-            payload = await self._call_tool("ask_work_iq", {"question": prompt})
+            payload = await self._call_tool(_ASK_TOOL, {"question": prompt})
         except Exception as exc:
             log.warning("Work IQ email fetch failed: %r", exc, exc_info=True)
             raise

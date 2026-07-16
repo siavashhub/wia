@@ -32,7 +32,7 @@ Pulled in parallel from Work IQ via MCP.
 
 Implemented in [`wia.core.orchestrator`](../src/wia/core/orchestrator.py):
 
-1. Fan out parallel `ask_work_iq` MCP prompts per signal.
+1. Fan out parallel `ask` MCP prompts per signal.
 2. Convert results to `ActivityBlock`s (timestamped, sourced, sized).
 3. **Group** adjacent same-source blocks where the gap ≤ 5 min
    ([`wia.core.grouping`](../src/wia/core/grouping.py)).
